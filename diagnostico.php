@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+header('Cache-Control: no-store, private, max-age=0');
+header('X-Content-Type-Options: nosniff');
+?>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTN • Diagnóstico PHP</title>
+<style>body{background:#090c12;color:#f8fafc;font:15px system-ui;margin:0;padding:24px}main{max-width:720px;margin:auto}h1{font-size:25px}p{line-height:1.6;color:#bbc8d4}.panel{background:#141a22;border:1px solid #2a3542;border-radius:17px;padding:17px;margin:14px 0}h2{font-size:17px;margin:0 0 8px}b,.ok{color:#b7e51f}.bad{color:#ffb4a8}a{color:#b7e51f}button{background:#b7e51f;color:#10140a;border:0;padding:12px 16px;border-radius:11px;font-weight:800;cursor:pointer}code{color:#addefb;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px ui-monospace,monospace;background:#0b1016;padding:12px;border-radius:12px}small{color:#8d9eae}</style>
+</head><body><main><a href="./index.php">← Voltar ao site</a><h1>Diagnóstico HTN • Navegador + PHP</h1>
+<div class="panel"><h2>Versão publicada</h2><p><b><?php echo '20261219.5'; ?></b> · PHP <?php echo htmlspecialchars(PHP_VERSION,ENT_QUOTES); ?>.</p><small>Se aqui aparecer uma versão antiga, substitua os arquivos da hospedagem. Se esta página abrir como código PHP, o servidor não executa PHP.</small></div>
+<div class="panel"><h2>1. Gateway HTTP no servidor</h2><p id="status">Testando…</p></div>
+<div class="panel"><h2>2. Conexão entre hospedagem e HTN</h2><p>Não envia credenciais ou tokens.</p><button id="test" type="button">Testar rede HTN</button><div id="probe"></div></div>
+<div class="panel"><h2>O que fazer conforme o resultado</h2><p id="advice">Se o PHP estiver pronto mas a conexão TCP estiver bloqueada, o servidor não está na rede da HTN. Será necessário acesso autorizado por rede corporativa/VPN ou liberar a conexão de saída à porta 9500.</p><p>Se o TCP estiver acessível e o site ainda falhar, confira o retorno do login e o host da API informado pelo token. Hosts internos devem ser autorizados explicitamente em <code>api/config.local.php</code>.</p></div>
+<p><small>O PHP replica as chamadas HTTP do APK, mas não herda o acesso à rede ou VPN do celular. Não publique o login automático sem controle de acesso.</small></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function json(url) {const r=await fetch(url,{cache:'no-store'});const d=await r.json();return {r,d};}
+(async()=>{try{const {r,d}=await json('./api/consulta-proxy-v5.php?action=status');$('status').innerHTML=d.htn_php_ready?`<b>Ativo</b> — transporte ${esc(d.transport)} · versão ${esc(d.version||'?')}`:`<span class="bad">Indisponível:</span> ${esc(d.error||'cURL/streams não disponível')}`;if(d.version!=='20261219.5')$('status').innerHTML+='<p class="bad">O proxy PHP ainda é de outra versão!</p>';}catch(e){$('status').textContent='Falha: PHP inacessível ou retorno não JSON. Abra index.php, não o Live Server.';}})();
+$('test').onclick=async()=>{$('probe').textContent='Testando acesso TCP…';try{const {r,d}=await json('./api/consulta-proxy-v5.php?action=probe');const list=(d.results||[]).map(it=>`<div class="panel"><strong>${esc(it.name)}</strong> <code>${esc(it.host)}:${esc(it.port)}</code><p class="${it.tcp_open?'ok':'bad'}">${it.tcp_open?'✓ Porta alcançável':'✕ Sem acesso TCP'} · ${esc(it.time_ms)} ms</p></div>`).join('');$('probe').innerHTML=list+`<p class="${d.ok?'ok':'bad'}">${esc(d.status||d.error||'Sem resposta')}</p>`;if(!d.ok)$('advice').innerHTML='A API pode funcionar no APK quando o celular está na rede HTN, mas a hospedagem ainda <b>não tem o mesmo acesso</b>. Precisa liberar a rede/VPN do servidor — alterar JavaScript/PHP não cria conectividade.';}catch(e){$('probe').textContent='Não foi possível executar a verificação PHP: '+e.message;}};
+</script></body></html>

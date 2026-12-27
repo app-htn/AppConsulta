@@ -1,0 +1,21 @@
+html,body{height:100%;overflow:hidden}
+.consulta-shell{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.consulta-topbar{display:flex;align-items:center;gap:12px;flex:none;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:calc(12px + env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--surface)}
+.consulta-app-logo{width:40px;height:40px;border-radius:13px;object-fit:cover}
+.consulta-top-title{display:flex;flex:1;flex-direction:column;min-width:0;gap:2px}
+.consulta-top-title small{font-size:11px;color:var(--muted);font-weight:600}
+.consulta-top-title strong{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.consulta-connection{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;white-space:nowrap}
+#connection-dot{width:7px;height:7px;border-radius:50%;background:#d69e39}
+#connection-dot.online{background:#87c839;box-shadow:0 0 0 3px #87c83922}
+#install-app{flex:none}
+#content{min-height:0;flex:1;overflow:auto;padding:14px max(14px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));scrollbar-width:thin;outline:none}
+#content>*{max-width:1100px;margin-left:auto;margin-right:auto}
+.connection-info{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);padding:10px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.connection-info[hidden],#install-app[hidden]{display:none}
+.connection-info button{font-size:12px;min-width:fit-content}
+.branch-field.locked input{cursor:default}
+@media(min-width:640px){.consulta-topbar{padding-inline:28px}#content{padding:24px 28px 36px}}
+@media(max-width:370px){.consulta-topbar{gap:7px;padding-inline:10px}.consulta-top-title strong{font-size:15px}.consulta-connection{font-size:10px}}
+
+.connection-info{flex-wrap:wrap}.connection-info #connection-error{flex:1 1 220px}.connection-info a{font-size:12px;min-width:fit-content;text-decoration:none}
